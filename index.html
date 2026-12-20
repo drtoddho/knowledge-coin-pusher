@@ -7,65 +7,131 @@
 <title>知識推幣樂園</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#17334c;font-family:system-ui,"Noto Sans TC",sans-serif}main{max-width:920px;margin:auto;padding:22px 16px}h1{font-size:clamp(24px,5vw,36px);margin:0 0 16px}.toolbar,.status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}button,select{font:inherit;border-radius:12px;border:1px solid #a5b8c4;min-height:44px;padding:8px 12px;background:white;color:#17334c}button{cursor:pointer;font-weight:700}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #168ad0;outline-offset:2px}.hud,.lanes,.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hud{margin:14px 0}.stat{text-align:center;background:#fff;border-radius:14px;padding:10px 5px;font-size:13px}.stat strong{display:block;font-size:25px}.layout{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}.machine,.quiz{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 18px #17334c10}canvas{width:100%;height:auto;display:block;border-radius:12px}.lanes{margin-top:10px}.primary{background:#185a79;color:white;border-color:#185a79}.status{font-size:13px;margin-top:10px}.quiz h2{font-size:16px;margin:0 0 20px}.question{text-align:center;font-size:32px;font-weight:bold;padding:12px 0}.choice{font-size:30px;min-height:64px}.choice.correct{background:#d5efbc;color:#234b17}.feedback{text-align:center;min-height:48px;padding-top:12px}.next{width:100%}[hidden]{display:none!important}footer{color:#526777;font-size:13px;margin-top:14px;line-height:1.6}@media(max-width:700px){.layout{grid-template-columns:1fr}.machine,.quiz{padding:12px}main{max-width:490px;padding-top:14px}.question{padding:4px 0}}
+
+body{background:#101a29;color:#eaf2f1}main{max-width:1120px}h1{color:#ffe2a0;letter-spacing:.04em}.toolbar button,.toolbar select,.status button{background:#23384c;color:#eef6f5;border-color:#536b7f}.stat,.machine,.quiz{background:#1a2b3e;color:#edf5f5;border:1px solid #34495c}.stat strong{color:#ffe4a0}.layout{grid-template-columns:1.25fr 1fr}.primary{background:#dca84a;color:#15202c;border-color:#f2cf82}.primary:disabled{opacity:.42}.status{color:#c8d8df}.choice{background:#283e52;color:#f5f4e9;border-color:#61788a}.choice.correct{background:#d5efbc;color:#234b17}.question{color:#fff1c8}.options.listening{grid-template-columns:1fr}.options.listening .choice{font-size:clamp(24px,4vw,32px);letter-spacing:.08em;min-height:58px}#listen{display:block;width:100%;margin-bottom:12px;background:#21938e;border:1px solid #5bc9c0;color:white}#balls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:#c8d8df}.orb{display:inline-block;width:18px;height:18px;border-radius:100%;border:1px solid #ffffff88;box-shadow:inset 2px 2px 4px #ffffff66}.orb.empty{background:#41556a!important;box-shadow:none;opacity:.55}footer{color:#b1c2d1}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){.layout{grid-template-columns:1fr}main{max-width:560px}}
+.lane-icon{font-size:clamp(30px,5vw,43px);line-height:1;display:block}.lane-coin{font-size:19px}.lanes button{min-height:76px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}.stat-icon{font-size:20px;display:inline-block}#limit{font-size:12px;color:#b1c2d1;margin:8px 0 0}.stat{font-size:13px}
 </style>
 </head>
 <body><main>
 <h1>知識推幣樂園</h1>
-<div class="toolbar"><label>學習模式 <select id="mode"><option value="b">注音辨識</option><option value="m">10 以內加法</option><option value="s">20 以內加減法</option><option value="n">數字辨識</option></select></label><button id="reset">重新開始</button></div>
-<div class="hud"><div class="stat">可用代幣<strong id="credit">0</strong></div><div class="stat">收集星幣<strong id="score">0</strong></div><div class="stat">學習進度<strong id="progress">0/5</strong></div></div>
+<div class="toolbar"><label>學習模式 <select id="mode"><option value="b">注音辨識</option><option value="m">10 以內加法</option><option value="s">20 以內加減法</option><option value="n">數字辨識</option><option value="l">聽詞選注音</option></select></label><button id="sound" aria-pressed="true">音效：開</button><button id="reset">重新開始</button></div>
+<div class="hud"><div class="stat"><span class="stat-icon" aria-hidden="true">🪙</span> 可用代幣<strong id="credit">0</strong></div><div class="stat"><span class="stat-icon" aria-hidden="true">⭐</span> 收集星幣<strong id="score">0</strong></div><div class="stat"><span class="stat-icon" aria-hidden="true">✅</span> 答對題數<strong id="progress">0/5</strong></div></div>
 <div class="layout"><section class="machine" aria-label="推幣機">
-<canvas id="board" width="360" height="325" aria-label="推幣機檯面，硬幣互相推擠並從前方掉落"></canvas>
-<div class="lanes"><button class="primary" data-lane="0" disabled>左邊投幣</button><button class="primary" data-lane="1" disabled>中間投幣</button><button class="primary" data-lane="2" disabled>右邊投幣</button></div>
+<canvas id="board" width="600" height="475" aria-label="推幣機檯面，硬幣互相推擠並從前方掉落"></canvas>
+<div class="lanes"><button class="primary" data-lane="0" aria-label="左邊投幣" disabled><span aria-hidden="true" class="lane-icon">↙</span><span aria-hidden="true" class="lane-coin">🪙</span></button><button class="primary" data-lane="1" aria-label="中間投幣" disabled><span aria-hidden="true" class="lane-icon">↓</span><span aria-hidden="true" class="lane-coin">🪙</span></button><button class="primary" data-lane="2" aria-label="右邊投幣" disabled><span aria-hidden="true" class="lane-icon">↘</span><span aria-hidden="true" class="lane-coin">🪙</span></button></div>
 <div class="status"><span id="drop" aria-live="polite">答題後就能投幣！</span><button id="pause">暫停推板</button></div>
-</section><section class="quiz" aria-label="學習任務">
-<h2>答對一題，獲得 5 枚代幣</h2><div id="question" class="question"></div><div id="options" class="options"></div><div id="feedback" class="feedback" aria-live="polite"></div><button id="next" class="primary next" hidden>下一題</button>
-</section></div><footer>每輪五題，完成後可以投完剩餘代幣。星幣只用於遊戲內收藏，不可兌換金錢。<br>初版 v0.1.0</footer>
+<div id="limit" aria-live="polite"></div><div id="balls" aria-live="polite"></div></section><section class="quiz" aria-label="學習任務">
+<h2>答對一題，獲得 5 枚代幣</h2><div id="question" class="question"></div><button id="listen" hidden>🔊 播放詞語</button><div id="options" class="options"></div><div id="feedback" class="feedback" aria-live="polite"></div><button id="next" class="primary next" hidden>下一題</button>
+</section></div><footer>每輪五題，掉落的星幣自動回收到可用代幣。每輪最多投幣 50 次，不可兌換金錢。<br>v0.2.0 · 星空推幣機</footer>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),cv=$('board'),g=cv.getContext('2d');
 const lanes=[...document.querySelectorAll('[data-lane]')],syms=Array.from('ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ');
+const words=[
+ ['跑步','ㄆㄠˇ ㄅㄨˋ','ㄆㄠˊ ㄅㄨˋ','ㄅㄠˇ ㄆㄨˋ'],
+ ['蘋果','ㄆㄧㄥˊ ㄍㄨㄛˇ','ㄅㄧㄥˊ ㄍㄨㄛˇ','ㄆㄧㄥˇ ㄍㄨㄛˋ'],
+ ['大象','ㄉㄚˋ ㄒㄧㄤˋ','ㄊㄚˋ ㄒㄧㄤˋ','ㄉㄚˇ ㄒㄧㄤˊ'],
+ ['火車','ㄏㄨㄛˇ ㄔㄜ','ㄏㄨㄛˊ ㄔㄜ','ㄏㄨㄛˇ ㄘㄜ'],
+ ['小狗','ㄒㄧㄠˇ ㄍㄡˇ','ㄒㄧㄠˋ ㄍㄡˇ','ㄒㄧㄠˇ ㄎㄡˇ'],
+ ['蝴蝶','ㄏㄨˊ ㄉㄧㄝˊ','ㄏㄨˇ ㄉㄧㄝˊ','ㄈㄨˊ ㄉㄧㄝˊ'],
+ ['月亮','ㄩㄝˋ ㄌㄧㄤˋ','ㄩㄝˇ ㄌㄧㄤˋ','ㄩㄝˋ ㄋㄧㄤˋ'],
+ ['蛋糕','ㄉㄢˋ ㄍㄠ','ㄊㄢˋ ㄍㄠ','ㄉㄢˇ ㄍㄠ'],
+ ['西瓜','ㄒㄧ ㄍㄨㄚ','ㄒㄧˊ ㄍㄨㄚ','ㄒㄧ ㄎㄨㄚ'],
+ ['海豚','ㄏㄞˇ ㄊㄨㄣˊ','ㄏㄞˊ ㄊㄨㄣˊ','ㄏㄞˇ ㄉㄨㄣˊ'],
+ ['書包','ㄕㄨ ㄅㄠ','ㄙㄨ ㄅㄠ','ㄕㄨ ㄆㄠ'],
+ ['飛機','ㄈㄟ ㄐㄧ','ㄈㄟˇ ㄐㄧ','ㄈㄟ ㄑㄧ']
+];
+const colors=['#f35b75','#5bb8fe','#62d6a1','#b397fd','#f5a44b'];
+const W=300,EDGE=247,T=4,R=11.4,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rnd=n=>Math.floor(Math.random()*n);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-let coins=[],credit=0,score=0,done=0,phase=0,paused=false,answer='',locked=false,falls=[],last=0;
-function coin(x,y){return{x,y}}
-function hud(){$('credit').textContent=credit;$('score').textContent=score;$('progress').textContent=done+'/5';lanes.forEach(b=>b.disabled=credit===0||paused)}
+let coins=[],queue=[],slides=[],falls=[],collected=[],credit=0,score=0,done=0,spent=0,phase=0,paused=false,answer='',locked=false,currentWord='',usedWords=[],sound=true,ac=null,clock=0,last=0,acc=0,lastClink=-100;
+function audioReady(){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!ac)ac=new AC();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}}
+function clink(kind='tap',strength=1){if(!sound||!ac||ac.state!=='running')return;try{const now=ac.currentTime,vol=clamp(strength,.12,1);
+ for(const [f,amp,len] of (kind==='fall'?[[880,.035,.23],[1720,.022,.16],[2870,.009,.10]]:kind==='ball'?[[520,.038,.25],[1030,.019,.18]]:[[1250,.018,.07],[2470,.012,.055],[3890,.006,.035]])){
+ const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f*(.94+Math.random()*.12),now);o.frequency.exponentialRampToValueAtTime(f*.82,now+len);v.gain.setValueAtTime(.0001,now);v.gain.exponentialRampToValueAtTime(amp*vol,now+.004);v.gain.exponentialRampToValueAtTime(.0001,now+len);o.connect(v);v.connect(ac.destination);o.start(now);o.stop(now+len+.01)
+ }}catch{}}
+function tickClink(s){if(clock-lastClink>7){lastClink=clock;clink('tap',Math.min(.65,s/4))}}
+function coin(x,y,z=0,ball=-1){return{x,y,z,vx:0,vy:0,vz:0,r:ball>=0?13:R,h:ball>=0?26:T,ball}}
+function hud(){$('credit').textContent=credit;$('score').textContent=score;$('progress').textContent=done+'/5';lanes.forEach(b=>b.disabled=credit===0||paused||spent>=50);$('limit').textContent='🪙 本輪投幣 '+spent+'/50'+(spent>=50?' · 本輪投幣完成！':'');$('balls').replaceChildren();let label=document.createElement('span');label.textContent='彩珠 '+collected.length+'/5';$('balls').append(label);colors.forEach((color,i)=>{let orb=document.createElement('span');orb.className='orb'+(collected.includes(i)?'':' empty');orb.style.background=color;orb.setAttribute('aria-label',collected.includes(i)?'已收集彩珠':'尚未收集彩珠');$('balls').append(orb)})}
 function makeQuestion(mode){
-  if(mode==='b'){let a=syms[rnd(syms.length)];return{prompt:'找找看：'+a,answer:a,options:shuffle([a,...shuffle(syms.filter(s=>s!==a)).slice(0,2)])}}
-  let a,b,n,op='＋',prompt;
-  if(mode==='n'){n=rnd(10);prompt='找出數字 '+Array.from('零一二三四五六七八九')[n]}
-  else if(mode==='m'){a=rnd(11);b=rnd(11-a);n=a+b;prompt=a+' ＋ '+b+' ＝？'}
-  else if(rnd(2)){a=rnd(21);b=rnd(a+1);n=a-b;prompt=a+' − '+b+' ＝？'}
-  else{a=rnd(21);b=rnd(21-a);n=a+b;prompt=a+' ＋ '+b+' ＝？'}
-  let max=mode==='s'?20:mode==='n'?9:10;
-  let others=Array.from({length:max+1},(_,i)=>i).filter(i=>i!==n&&Math.abs(i-n)<=3);
-  return{prompt,answer:String(n),options:shuffle([n,...shuffle(others).slice(0,2)].map(String))}
+ if(mode==='l'){if(!usedWords.length)usedWords=shuffle([...words]);let [word,a,b,c]=usedWords.pop();return{prompt:'聽聽看，是哪組注音？',word,answer:a,options:shuffle([a,b,c])}}
+ if(mode==='b'){let a=syms[rnd(syms.length)];return{prompt:'找找看：'+a,answer:a,options:shuffle([a,...shuffle(syms.filter(s=>s!==a)).slice(0,2)])}}
+ let a,b,n,prompt;if(mode==='n'){n=rnd(10);prompt='找出數字 '+Array.from('零一二三四五六七八九')[n]}
+ else if(mode==='m'){a=rnd(11);b=rnd(11-a);n=a+b;prompt=a+' ＋ '+b+' ＝？'}
+ else if(rnd(2)){a=rnd(21);b=rnd(a+1);n=a-b;prompt=a+' − '+b+' ＝？'}
+ else{a=rnd(21);b=rnd(21-a);n=a+b;prompt=a+' ＋ '+b+' ＝？'}
+ let max=mode==='s'?20:mode==='n'?9:10;let others=Array.from({length:max+1},(_,i)=>i).filter(i=>i!==n&&Math.abs(i-n)<=3);
+ return{prompt,answer:String(n),options:shuffle([n,...shuffle(others).slice(0,2)].map(String))}
 }
-function question(){
-  locked=false;$('next').hidden=true;$('options').replaceChildren();
-  if(done>=5){$('question').textContent='太棒了！完成五題！';$('feedback').textContent='可以投完剩餘代幣，看看星幣收藏。';return}
-  const q=makeQuestion($('mode').value);answer=q.answer;$('question').textContent=q.prompt;$('feedback').textContent='選出正確答案';
-  q.options.forEach(s=>{let b=document.createElement('button');b.type='button';b.className='choice';b.textContent=s;
-    b.addEventListener('click',()=>{if(locked)return;if(s===answer){locked=true;credit+=5;done++;b.classList.add('correct');$('feedback').textContent='答對了！獲得 5 枚代幣！';$('next').hidden=false;$('next').textContent=done===5?'完成學習':'下一題';$('options').querySelectorAll('button').forEach(x=>x.disabled=true);hud()}else{$('feedback').textContent='再試一次，你一定找得到！';b.disabled=true}});$('options').append(b)})
-}
-function reset(){credit=score=done=phase=0;coins=[];falls=[];paused=matchMedia('(prefers-reduced-motion: reduce)').matches;for(let j=0;j<9;j++)for(let i=0;i<12;i++)coins.push(coin(31+i*27+(j%2)*4,60+j*25));$('pause').textContent=paused?'繼續推幣':'暫停推板';$('drop').textContent='答題後就能投幣！';hud();question();draw()}
-function wall(){return 23+34*(1-Math.cos(phase))/2}
-function drop(lane){if(credit<1||paused)return;credit--;coins.push(coin([75,180,285][lane]+(Math.random()-.5)*20,Math.max(24,wall()+14)));$('drop').textContent='代幣投入！';hud()}
+function stopSpeech(){if('speechSynthesis'in window)window.speechSynthesis.cancel()}
+function speak(){if(!currentWord)return;if(!('speechSynthesis'in window)){ $('feedback').textContent='這個瀏覽器不支援語音，請改用其他模式。';return}stopSpeech();let u=new SpeechSynthesisUtterance(currentWord);u.lang='zh-TW';u.rate=.78;const voices=speechSynthesis.getVoices();let voice=voices.find(v=>v.lang.toLowerCase().replace('_','-')==='zh-tw')||voices.find(v=>v.lang.toLowerCase().startsWith('zh'));if(voice)u.voice=voice;u.onerror=()=>{$('feedback').textContent='語音未能播放，請確認裝置音量及中文語音設定。'};speechSynthesis.speak(u)}
+function question(){stopSpeech();locked=false;currentWord='';$('listen').hidden=true;$('next').hidden=true;$('options').replaceChildren();
+ if(done>=5){$('question').textContent='太棒了！完成五題！';$('feedback').textContent='可以繼續投幣，或結束這一輪休息。';return}
+ const q=makeQuestion($('mode').value);answer=q.answer;currentWord=q.word||'';$('listen').hidden=!currentWord;$('options').className='options'+(currentWord?' listening':'');$('question').textContent=q.prompt;$('feedback').textContent=currentWord?'按播放聽詞語，再選擇注音。':'選出正確答案';
+ q.options.forEach(s=>{let b=document.createElement('button');b.type='button';b.className='choice';b.textContent=s;
+ b.addEventListener('click',()=>{audioReady();if(locked)return;if(s===answer){locked=true;credit+=5;done++;b.classList.add('correct');$('feedback').textContent=(currentWord?'答對了：'+currentWord+'！':'答對了！')+' 獲得 5 枚代幣！';$('next').hidden=false;$('next').textContent=done===5?'完成學習':'下一題';$('options').querySelectorAll('button').forEach(x=>x.disabled=true);hud()}else{$('feedback').textContent='再試一次，你一定找得到！';b.disabled=true}});$('options').append(b)})}
+function reset(){credit=score=done=spent=phase=clock=0;coins=[];queue=[];slides=[];falls=[];collected=[];usedWords=shuffle([...words]);paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // The front row starts nine units from the actual drop edge. No scripted coin awards.
+ const special=new Map([['6,8',0],['4,3',1],['7,10',2],['3,6',3],['8,1',4]]);
+ for(let j=0;j<9;j++)for(let i=0;i<13;i++){const ball=special.get(j+','+i)??-1;coins.push(coin(12.5+i*22.9,54+j*23,0,ball))} for(const [i,j] of [[2,5],[7,6],[10,5]])coins.push(coin(12.5+i*22.9,54+j*23,4));
+ $('pause').textContent=paused?'繼續推幣':'暫停推板';$('drop').textContent='答題後就能投幣！';hud();question();draw()}
+function wall(){return 13+34*(1-Math.cos(phase))/2}
+function drop(lane){audioReady();if(credit<1||paused||spent>=50)return;credit--;spent++;slides.push({lane,t:0});clink('tap',.35);$('drop').textContent='代幣進入滑道…';hud()}
 function step(){
- phase+=.038;let w=wall();
- for(let k=0;k<5;k++){for(let c of coins){c.x=Math.max(25,Math.min(335,c.x));if(c.y<w+13)c.y=w+13}
- for(let i=0;i<coins.length;i++)for(let j=i+1;j<coins.length;j++){let a=coins[i],b=coins[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<25){if(d<.001){dx=.01;dy=0;d=.01}let f=(25-d)/d*.51;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}}}
- let count=0;coins=coins.filter(c=>{if(c.y>274){falls.push({x:c.x,y:c.y,t:0});count++;return false}return true});
- if(count){score+=count;$('drop').textContent='收集到 '+count+' 枚星幣！';hud()}
- falls.forEach(f=>{f.y+=2.7;f.t++});falls=falls.filter(f=>f.t<24)
+ clock++;for(const s of slides)s.t++;for(const s of slides.filter(s=>s.t>=24))queue.push(s.lane);slides=slides.filter(s=>s.t<24);phase=(phase+.037)%(Math.PI*2);const w=wall();
+ if(queue.length&&w<20&&clock%10===0){let lane=queue.shift();let c=coin([47,150,253][lane],w+13,17);c.vy=1.15;coins.push(c);clink('tap',.8)}
+ for(const c of coins){c.x+=c.vx;c.y+=c.vy;c.vx*=.76;c.vy*=.76;
+ // Vertical falling and stable stacking on another token; balls remain on the tray.
+ let support=0;if(c.ball<0)for(const b of coins){if(b===c||b.ball>=0)continue;const top=b.z+b.h;if(top<=c.z+Math.max(0,-c.vz)+.3&&Math.hypot(c.x-b.x,c.y-b.y)<R*1.32)support=Math.max(support,top)}
+ if(c.z>support+.03||c.vz>0){c.vz-=.34;c.z+=c.vz;if(c.z<=support){if(c.vz<-1.2)tickClink(-c.vz);c.z=support;c.vz=0}}
+ else{c.z=support;c.vz=0}
+ }
+ for(let k=0;k<5;k++){
+ for(const c of coins){c.x=clamp(c.x,c.r,W-c.r);if(c.y<w+c.r){let push=w+c.r-c.y;c.y+=push;c.vy=Math.max(c.vy,push*.13)}}
+ for(let i=0;i<coins.length;i++)for(let j=i+1;j<coins.length;j++){
+ const a=coins[i],b=coins[j];
+ if(a.z>=b.z+b.h-.1||b.z>=a.z+a.h-.1)continue;
+ let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),r=a.r+b.r;
+ if(d>=r)continue;if(d<.001){dx=.01;dy=0;d=.01}
+ let f=(r-d)/d*.51;let mx=dx*f,my=dy*f;
+ a.x-=mx;a.y-=my;b.x+=mx;b.y+=my;
+ if(k===0&&r-d>1.6){tickClink(r-d);a.vx-=mx*.07;a.vy-=my*.07;b.vx+=mx*.07;b.vy+=my*.07}
+ }}
+ let count=0,ballCount=0;coins=coins.filter(c=>{if(c.y>EDGE){falls.push({...c,t:0,fall:0});if(c.ball<0){score++;credit++;count++}else if(!collected.includes(c.ball)){collected.push(c.ball);ballCount++}return false}return true});
+ if(count||ballCount){clink(ballCount?'ball':'fall',.75);$('drop').textContent=(count?'回收 '+count+' 枚代幣！':'')+(ballCount?' 收集到彩珠！':'');hud()}
+ for(const f of falls){f.t++;f.y+=.55;f.fall+=.20*f.t}falls=falls.filter(f=>f.t<27)
 }
-function disk(x,y,rad=12){g.beginPath();g.ellipse(x,y,rad,rad*.94,0,0,Math.PI*2);g.fillStyle='#d18c25';g.fill();g.lineWidth=1.6;g.strokeStyle='#865416';g.stroke();g.beginPath();g.arc(x,y-1,rad-3,0,Math.PI*2);g.fillStyle='#f8d36d';g.fill();g.strokeStyle='#e9ad3d';g.stroke();g.fillStyle='#a76b1b';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('★',x,y+4)}
+ // Perspective projection in tray x, y, z coordinates.
+function project(x,y,z=0){const s=.69+.31*y/EDGE;return[300+(x-W/2)*1.69*s,83+y*1.15-z*1.43]}
+function poly(points,fill,stroke){g.beginPath();points.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.4;g.stroke()}}
+function quad(x1,y1,x2,y2,z,fill,stroke){poly([project(x1,y1,z),project(x2,y1,z),project(x2,y2,z),project(x1,y2,z)],fill,stroke)}
+function ellipse(x,y,rx,ry,fill,stroke){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}}
+function token(c,fall=0){let s=.69+.31*c.y/EDGE,[x,y]=project(c.x,c.y,c.z);y+=fall;let rx=c.r*1.69*s,ry=c.r*1.02;
+ if(c.ball>=0){let radius=rx*.93,cy=y-radius*.7;let grad=g.createRadialGradient(x-radius*.36,cy-radius*.42,1,x,cy,radius);grad.addColorStop(0,'#fff9dd');grad.addColorStop(.24,colors[c.ball]);grad.addColorStop(1,'#25314b');ellipse(x,cy,radius,radius,grad,'#e0e9f1');ellipse(x-radius*.34,cy-radius*.35,radius*.19,radius*.13,'#ffffffb0');return}
+ let gr=g.createLinearGradient(x-rx,y,x+rx,y);gr.addColorStop(0,'#81521d');gr.addColorStop(.24,'#cb8d38');gr.addColorStop(.55,'#f3d68c');gr.addColorStop(1,'#a56923');ellipse(x,y,rx,ry,gr,'#684015');g.fillStyle=gr;g.fillRect(x-rx,y-T*1.4,rx*2,T*1.4);ellipse(x,y-T*1.4,rx,ry,'#c68f36','#76511f');
+ let gold=g.createLinearGradient(x-rx,y-ry,x+rx,y+ry);gold.addColorStop(0,'#fff1ad');gold.addColorStop(.45,'#e2b75b');gold.addColorStop(1,'#9d6226');ellipse(x,y-T*1.4,rx-2,ry-1.6,gold,'#ffe6a0');g.fillStyle='#966421';g.font='bold '+Math.max(9,Math.round(rx*.83))+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('★',x,y-T*1.4+.7)}
 function draw(){
- g.clearRect(0,0,360,325);g.fillStyle='#17334c';g.fillRect(0,0,360,325);g.fillStyle='#427e85';g.fillRect(12,12,336,263);g.fillStyle='#305c65';for(let y=18;y<275;y+=20)g.fillRect(12,y,336,1);g.fillStyle='#a7c6ce';g.fillRect(12,12,7,263);g.fillRect(341,12,7,263);
- let w=wall();g.fillStyle='#6f8d9c';g.fillRect(20,12,320,w-12);g.fillStyle='#b8d7df';g.fillRect(20,w-7,320,7);g.fillStyle='#264956';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText('往前推！',180,Math.max(24,w-10));coins.forEach(c=>disk(c.x,c.y));g.fillStyle='#d4b86d';g.fillRect(12,275,336,4);g.fillStyle='#102436';g.fillRect(12,279,336,46);g.fillStyle='#b6d3db';g.font='bold 12px sans-serif';g.fillText('▼ 星幣收集區 ▼',180,316);falls.forEach(f=>disk(f.x,f.y,10))
+ const bg=g.createLinearGradient(0,0,0,475);bg.addColorStop(0,'#102637');bg.addColorStop(1,'#07101b');g.fillStyle=bg;g.fillRect(0,0,600,475);
+ // Original arcade cabinet with visible depth, tray walls, pusher block and chute.
+ poly([[28,375],[572,375],[552,457],[48,457]],'#172e42','#506d81');poly([[51,375],[549,375],[525,438],[75,438]],'#070f19','#426177');g.fillStyle='#d5b675';g.font='bold 16px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('星幣收集區',300,455);
+ quad(0,0,W,EDGE,0,'#507889','#9cbbc7');
+ for(let y=0;y<EDGE;y+=22){let a=project(0,y),b=project(W,y);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.strokeStyle='#e5faff16';g.stroke()}
+ poly([project(0,0,0),project(0,EDGE,0),project(0,EDGE,18),project(0,0,18)],'#263f54','#91adbd');
+ poly([project(W,0,0),project(W,EDGE,0),project(W,EDGE,18),project(W,0,18)],'#253c50','#91adbd');
+ const w=wall();quad(0,0,W,w,20,'#53798d','#b5d0d7');poly([project(0,w,20),project(W,w,20),project(W,w,0),project(0,w,0)],'#28485d','#bdd1d6');
+ g.fillStyle='#d9edf4';g.font='bold 13px system-ui';g.fillText('往前推',300,project(150,w,20)[1]+10);
+ for(let c of [...coins].sort((a,b)=>(a.y-b.y)+(a.z-b.z)*1.8))token(c);
+ let e1=project(0,EDGE),e2=project(W,EDGE);poly([e1,e2,[e2[0]-5,e2[1]+8],[e1[0]+5,e1[1]+8]],'#ddbb72','#f3dda5');
+ falls.forEach(f=>token(f,f.fall)); for(const sl of slides){const xx=[47,150,253][sl.lane],t=sl.t/24;token(coin(xx,8+t*22,Math.max(0,35*(1-t))));} 
+ // Three clearly marked entry lanes.
+ [47,150,253].forEach((x,i)=>{let [px]=project(x,0);g.fillStyle='#d3e6ee';g.font='bold 12px system-ui';g.fillText(['左','中','右'][i],px,21);g.fillStyle='#071521';g.fillRect(px-22,34,44,8);g.fillStyle='#c8a85c';g.fillRect(px-21,34,42,2)});
 }
-function loop(t){if(!paused&&t-last>=16){step();draw();last=t}requestAnimationFrame(loop)}
-lanes.forEach(b=>b.addEventListener('click',()=>drop(Number(b.dataset.lane))));$('reset').addEventListener('click',reset);$('mode').addEventListener('change',reset);$('next').addEventListener('click',question);$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'繼續推幣':'暫停推板';hud()});reset();requestAnimationFrame(loop);
+function loop(t){if(!last)last=t;let dt=Math.min(80,t-last);last=t;if(!paused){acc+=dt;while(acc>=16.667){step();acc-=16.667}draw()}else acc=0;requestAnimationFrame(loop)}
+lanes.forEach(b=>b.addEventListener('click',()=>drop(Number(b.dataset.lane))));
+$('listen').addEventListener('click',speak);$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='音效：'+(sound?'開':'關');$('sound').setAttribute('aria-pressed',sound);if(sound)audioReady()});
+$('reset').addEventListener('click',reset);$('mode').addEventListener('change',reset);$('next').addEventListener('click',question);$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'繼續推幣':'暫停推板';hud()});reset();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
